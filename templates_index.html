@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro Académico de Estudiantes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f4f6;
+      margin: 0;
+      padding: 24px;
+      color: #111827;
+    }
+    .panel {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      font-size: 24px;
+    }
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .dato {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .dato span {
+      display: block;
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .dato strong {
+      display: block;
+      font-size: 24px;
+      margin-top: 4px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    .botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #1d4ed8;
+      color: #ffffff;
+    }
+    button:hover {
+      background-color: #1e40af;
+    }
+    .btn-verde {
+      background-color: #15803d;
+    }
+    .btn-verde:hover {
+      background-color: #166534;
+    }
+    .btn-gris {
+      background-color: #4b5563;
+    }
+    .btn-gris:hover {
+      background-color: #374151;
+    }
+    .aviso-recuperacion {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .error {
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Sistema Académico — Evaluación de Estudiantes</h1>
+
+    <div class="resumen">
+      <div class="dato">
+        <span>Total de estudiantes</span>
+        <strong>{{ total_estudiantes }}</strong>
+      </div>
+      <div class="dato">
+        <span>Aprobados</span>
+        <strong>{{ aprobados }}</strong>
+      </div>
+      <div class="dato">
+        <span>Reprobados</span>
+        <strong>{{ reprobados }}</strong>
+      </div>
+      <div class="dato">
+        <span>Estado continuar</span>
+        <strong>"{{ continuar }}"</strong>
+      </div>
+    </div>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if pendiente_recuperacion %}
+      <div class="aviso-recuperacion">
+        <p><strong>{{ pendiente_recuperacion.mensaje }}</strong> — {{ pendiente_recuperacion.nombre_apellido }} (Promedio ciclo: {{ "%.2f"|format(pendiente_recuperacion.promedio_ciclo) }})</p>
+        <form method="POST" action="/">
+          <input type="hidden" name="accion" value="guardar_recuperacion" />
+          <div style="max-width: 260px; margin-bottom: 12px;">
+            <label for="nota_recuperacion">Ingrese nota de recuperación</label>
+            <input type="number" step="any" id="nota_recuperacion" name="nota_recuperacion" required />
+          </div>
+          <button type="submit">Calcular recuperación</button>
+        </form>
+      </div>
+    {% else %}
+      <form method="POST" action="/">
+        <input type="hidden" name="accion" value="evaluar" />
+        <div class="form-grid">
+          <div>
+            <label for="nombre_apellido">Nombre y apellido del estudiante</label>
+            <input type="text" id="nombre_apellido" name="nombre_apellido" required />
+          </div>
+          <div>
+            <label for="nota_medio_ciclo">Nota de medio ciclo</label>
+            <input type="number" step="any" id="nota_medio_ciclo" name="nota_medio_ciclo" required />
+          </div>
+          <div>
+            <label for="nota_fin_ciclo">Nota de fin de ciclo</label>
+            <input type="number" step="any" id="nota_fin_ciclo" name="nota_fin_ciclo" required />
+          </div>
+          <div>
+            <label for="puntaje_asistencia">Puntaje de asistencia</label>
+            <input type="number" step="any" id="puntaje_asistencia" name="puntaje_asistencia" required />
+          </div>
+        </div>
+        <div class="botones">
+          <button type="submit">Evaluar estudiante</button>
+        </div>
+      </form>
+    {% endif %}
+
+    <div class="botones">
+      <form method="POST" action="/">
+        <input type="hidden" name="accion" value="agregar_otro" />
+        <button type="submit" class="btn-verde">Agregar otro estudiante (S)</button>
+      </form>
+      <form method="POST" action="/">
+        <input type="hidden" name="accion" value="reiniciar" />
+        <button type="submit" class="btn-gris">Reiniciar totales (0)</button>
+      </form>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre y apellido</th>
+          <th>Medio ciclo</th>
+          <th>Fin de ciclo</th>
+          <th>Asistencia</th>
+          <th>Promedio ciclo</th>
+          <th>Nota recuperación</th>
+          <th>Promedio recuperación</th>
+          <th>Mensaje / Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in estudiantes %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ est.nombre_apellido }}</td>
+            <td>{{ est.nota_medio_ciclo }}</td>
+            <td>{{ est.nota_fin_ciclo }}</td>
+            <td>{{ est.puntaje_asistencia }}</td>
+            <td>{{ "%.2f"|format(est.promedio_ciclo) if est.promedio_ciclo is not none else "-" }}</td>
+            <td>{{ est.nota_recuperacion if est.nota_recuperacion is not none else "-" }}</td>
+            <td>{{ "%.2f"|format(est.promedio_recuperacion) if est.promedio_recuperacion is not none else "-" }}</td>
+            <td>{{ est.mensaje }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="9">No hay estudiantes registrados todavía.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
